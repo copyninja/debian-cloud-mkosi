@@ -13,6 +13,9 @@ official-images/
 initrd*
 image*
 .mkosi*
+mkosi.tools/
+mkosi.cache/
+mkosi.output/
 
 # Temporary files
 *.swp
