@@ -24,3 +24,12 @@ if [[ "${PROFILE:-}" == *"nocloud"* ]]; then
 else
     : > "${ROOT}/etc/machine-id"
 fi
+
+# Pre-compile systemd hwdb and journal catalog during image build to prevent first-boot CPU starvation under emulation
+if command -v systemd-hwdb >/dev/null 2>&1; then
+    systemd-hwdb update --usr -r "${ROOT}" 2>/dev/null || true
+fi
+if command -v journalctl >/dev/null 2>&1; then
+    journalctl --root="${ROOT}" --update-catalog 2>/dev/null || true
+fi
+touch "${ROOT}/etc/.updated" "${ROOT}/var/.updated" 2>/dev/null || true
