@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+mount -t proc proc /proc 2>/dev/null || true
+mount -t sysfs sysfs /sys 2>/dev/null || true
+mount /dev/vda1 /boot
+
+/sbin/zipl -V -c /etc/zipl.conf
+
+sync
+umount /boot
+mount -o remount,ro /
+sync
+echo "ZIPL_INSTALL_SUCCESS"
+exec /sbin/poweroff -f

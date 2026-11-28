@@ -36,7 +36,7 @@ default=debian
 target=/boot
 image=/boot/vmlinuz
 ramdisk=/boot/initrd.img
-parameters="root=/dev/vda1 rootflags=compress=zstd:1,noatime rw console=ttysclp0 systemd.default_device_timeout_sec=240"
+parameters="root=/dev/vda2 rootflags=compress=zstd:1,noatime rw console=ttysclp0 systemd.default_device_timeout_sec=240"
 EOF
 
 echo "==> [s390x] Configured /etc/zipl.conf"

@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "${ARCHITECTURE:-}" != "s390x" ]; then
+    exit 0
+fi
+
+RAW="${OUTPUTDIR}/image.raw"
+KERNEL="${OUTPUTDIR}/image.vmlinuz"
+INITRD="${OUTPUTDIR}/image.initrd"
+
+if [ ! -f "$RAW" ] || [ ! -f "$KERNEL" ] || [ ! -f "$INITRD" ]; then
+    echo "ERROR: Missing s390x output artifacts in ${OUTPUTDIR}" >&2
+    exit 1
+fi
+
+if ! command -v qemu-system-s390x >/dev/null 2>&1; then
+    echo "ERROR: qemu-system-s390x is required to install zipl into the s390x disk image" >&2
+    exit 1
+fi
+
+echo "==> [s390x] Installing zIPL bootloader into ${RAW} via qemu-system-s390x..."
+LOG="$(mktemp)"
+trap 'rm -f "$LOG"' EXIT
+
+timeout 300 qemu-system-s390x \
+    -M s390-ccw-virtio \
+    -m 1G \
+    -smp 2 \
+    -no-reboot \
+    -display none \
+    -serial stdio \
+    -kernel "$KERNEL" \
+    -initrd "$INITRD" \
+    -drive "file=${RAW},format=raw,if=virtio" \
+    -append "root=/dev/vda2 rootflags=compress=zstd:1,noatime rw console=ttysclp0 init=/usr/local/sbin/zipl-install" \
+    < /dev/null 2>&1 | tee "$LOG"
+
+if ! grep -q "ZIPL_INSTALL_SUCCESS" "$LOG"; then
+    echo "ERROR: zIPL installation did not report success!" >&2
+    exit 1
+fi
+
+echo "==> [s390x] zIPL bootloader installed successfully."
