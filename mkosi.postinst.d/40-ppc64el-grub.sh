@@ -48,10 +48,10 @@ insmod part_gpt
 insmod normal
 
 menuentry "Debian GNU/Linux (ppc64el)" {
-    search.file /boot/${kernel_file} root
+    search.file /boot/vmlinux root
     set root=\$root
-    linux /boot/${kernel_file} rootflags=compress=zstd:1,noatime rw console=hvc0 console=tty0
-    initrd /boot/${initrd_file}
+    linux /boot/vmlinux rootflags=compress=zstd:1,noatime rw console=hvc0 console=tty0
+    initrd /boot/initrd.img
 }
 EOF
 
