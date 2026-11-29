@@ -50,7 +50,7 @@ insmod normal
 menuentry "Debian GNU/Linux (ppc64el)" {
     search.file /boot/vmlinux root
     set root=\$root
-    linux /boot/vmlinux rootflags=compress=zstd:1,noatime rw console=hvc0 console=tty0
+    linux /boot/vmlinux root=LABEL=root-ppc64-le rootflags=compress=zstd:1,noatime rw console=hvc0 console=tty0
     initrd /boot/initrd.img
 }
 EOF
